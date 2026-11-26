@@ -566,7 +566,7 @@ public sealed class AES_CTR : IDisposable
 			}
 
 			/* Cleanup here */
-			Array.Clear(this.counter, 0, allowedCounterLength);	
+			CryptographicOperations.ZeroMemory(this.counter);
 		}
 
 		isDisposed = true;
