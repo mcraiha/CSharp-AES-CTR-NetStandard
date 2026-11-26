@@ -92,25 +92,15 @@ public sealed class AES_CTR : IDisposable
 	#region Encrypt
 
 	/// <summary>
-	/// Encrypt arbitrary-length byte array (input), writing the resulting byte array to preallocated output buffer.
+	/// Encrypt arbitrary-length ReadOnlySpan of byte (input), writing the resulting byte array to preallocated output buffer.
 	/// </summary>
 	/// <remarks>Since this is symmetric operation, it doesn't really matter if you use Encrypt or Decrypt method</remarks>
-	/// <param name="output">Output byte array, must have enough bytes</param>
-	/// <param name="input">Input byte array</param>
+	/// <param name="output">Output span of bytes, must have enough bytes to fit the input</param>
+	/// <param name="input">Input ReadOnlySpan of bytes</param>
 	/// <param name="numBytes">Number of bytes to encrypt</param>
 	/// <param name="useSIMD">Use SIMD (true by default)</param>
-	public void EncryptBytes(byte[] output, byte[] input, int numBytes, bool useSIMD = true)
+	public void EncryptBytes(Span<byte> output, ReadOnlySpan<byte> input, int numBytes, bool useSIMD = true)
 	{
-		if (input == null)
-		{
-			throw new ArgumentNullException("input", "Input cannot be null");
-		}
-
-		if (output == null)
-		{
-			throw new ArgumentNullException("output", "Output cannot be null");
-		}
-
 		if (numBytes < 0 || numBytes > input.Length) 
 		{
 			throw new ArgumentOutOfRangeException("numBytes", "The number of bytes to read must be between [0..input.Length]");
@@ -430,7 +420,7 @@ public sealed class AES_CTR : IDisposable
 		}		
 	}
 
-	private void WorkBytes(byte[] output, byte[] input, int numBytes, bool useSIMD)
+	private void WorkBytes(Span<byte> output, ReadOnlySpan<byte> input, int numBytes, bool useSIMD)
 	{
 		if (isDisposed) 
 		{
@@ -454,14 +444,13 @@ public sealed class AES_CTR : IDisposable
 			if (useSIMD)
 			{
 				// 1 x 16 bytes
-				Vector128<byte> inputV = Vector128.Create(input, offset);
+				Vector128<byte> inputV = Vector128.Create(input.Slice(offset));
 				Vector128<byte> tmpV = Vector128.Create(tmp, 0);
 				Vector128<byte> outputV = inputV ^ tmpV;
-				outputV.CopyTo(output, offset);
+				outputV.CopyTo(output.Slice(offset));
 			}
 			else
 			{
-
 				for (int i = 0; i < processBytesAtTime; i++) 
 				{
 					output[i + offset] = (byte) (input[i + offset] ^ tmp[i]);
