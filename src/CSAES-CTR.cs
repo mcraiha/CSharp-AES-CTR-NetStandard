@@ -61,32 +61,11 @@ public sealed class AES_CTR : IDisposable
 	/// <param name="initialCounter">Initial counter as readonlyspan. 16 bytes</param>
 	/// <param name="littleEndian">Is initial counter little endian (default false)</param>
 	/// <returns></returns>
-	public AES_CTR(ReadOnlySpan<byte> key, ReadOnlySpan<byte> initialCounter, bool littleEndian = false) : this(key.ToArray(), initialCounter.ToArray(), littleEndian)
+	public AES_CTR(ReadOnlySpan<byte> key, ReadOnlySpan<byte> initialCounter, bool littleEndian = false)
 	{
-
-	}
-
-	/// <summary>
-	/// AES_CTR constructor
-	/// </summary>
-	/// <param name="key">Key as byte array. (128, 192 or 256 bits)</param>
-	/// <param name="initialCounter">Initial counter as byte array. 16 bytes</param>
-	/// <param name="littleEndian">Is initial counter little endian (default false)</param>
-	public AES_CTR(byte[] key, byte[] initialCounter, bool littleEndian = false)
-	{
-		if (key == null) 
-		{
-			throw new ArgumentNullException("Key is null");
-		}
-
 		if (!allowedKeyLengths.Contains(key.Length))
 		{
 			throw new ArgumentException($"Key length must be either {allowedKeyLengths[0]}, {allowedKeyLengths[1]} or {allowedKeyLengths[2]} bytes. Actual: {key.Length}");
-		}
-
-		if (initialCounter == null)
-		{
-			throw new ArgumentNullException("Initial counter is null");
 		}
 
 		if (allowedCounterLength != initialCounter.Length)
@@ -101,13 +80,13 @@ public sealed class AES_CTR : IDisposable
 		aes.Padding = PaddingMode.None;
 		
 		// Create copy of initial counter since state is kept during the lifetime of AES_CTR
-		Buffer.BlockCopy(initialCounter, 0, this.counter, 0, allowedCounterLength);
+		initialCounter.CopyTo(this.counter);
 
 		this.isLittleEndian = littleEndian;
 
 		// Initialization vector is always full of zero bytes in CTR mode
 		var zeroIv = new byte[ivLength];
-		this.counterEncryptor = aes.CreateEncryptor(key, zeroIv);
+		this.counterEncryptor = aes.CreateEncryptor(key.ToArray(), zeroIv);
 	}
 
 	#region Encrypt

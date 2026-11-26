@@ -30,7 +30,7 @@ public class ExceptionTests
 		// Act
 
 		// Assert
-		Assert.That(() => new AES_CTR(invalidKey1, initialCounterValid), Throws.ArgumentNullException);
+		Assert.That(() => new AES_CTR(invalidKey1, initialCounterValid), Throws.ArgumentException);
 		Assert.That(() => new AES_CTR(invalidKey2, initialCounterValid), Throws.ArgumentException);
 		Assert.That(() => new AES_CTR(invalidKey3, initialCounterValid), Throws.ArgumentException);
 		Assert.That(() => new AES_CTR(invalidKey4, initialCounterValid), Throws.ArgumentException);
@@ -52,7 +52,7 @@ public class ExceptionTests
 		// Act
 
 		// Assert
-		Assert.That(() => new AES_CTR(key, initialCounterInvalid1), Throws.ArgumentNullException);
+		Assert.That(() => new AES_CTR(key, initialCounterInvalid1), Throws.ArgumentException);
 		Assert.That(() => new AES_CTR(key, initialCounterInvalid2), Throws.ArgumentException);
 		Assert.That(() => new AES_CTR(key, initialCounterInvalid3), Throws.ArgumentException);
 		Assert.That(() => new AES_CTR(key, initialCounterInvalid4), Throws.ArgumentException);
