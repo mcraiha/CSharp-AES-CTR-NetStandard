@@ -88,6 +88,23 @@ public class ExceptionTests
 	}
 
 	[Test]
+	public void InputOutputLengthMismatch()
+	{
+		// Arrange
+		byte[] key = new byte[16] { 0x2b, 0x7e, 0x15, 0x16, 0x28, 0xae, 0xd2, 0xa6, 0xab, 0xf7, 0x15, 0x88, 0x09, 0xcf, 0x4f, 0x3c };
+		byte[] initialCounter = new byte[] { 0xf0, 0xf1, 0xf2, 0xf3, 0xf4, 0xf5, 0xf6, 0xf7, 0xf8, 0xf9, 0xfa, 0xfb, 0xfc, 0xfd, 0xfe, 0xff };
+
+		const int lengthOfData = 128;
+
+		AES_CTR ctr = new AES_CTR(key, initialCounter);
+
+		// Act
+
+		// Assert
+		Assert.Throws<ArgumentException>(() => ctr.EncryptBytes(new byte[lengthOfData-1], new byte[lengthOfData]));
+	}
+
+	[Test]
 	public void DisposeAndTryToUse()
 	{
 		// Arrange
