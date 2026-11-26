@@ -230,22 +230,12 @@ public sealed class AES_CTR : IDisposable
 	/// Decrypt arbitrary-length byte array (input), writing the resulting byte array to preallocated output buffer.
 	/// </summary>
 	/// <remarks>Since this is symmetric operation, it doesn't really matter if you use Encrypt or Decrypt method</remarks>
-	/// <param name="output">Output byte array, must have enough bytes</param>
-	/// <param name="input">Input byte array</param>
+	/// <param name="output">Output span of bytes, must have enough bytes to fit the input</param>
+	/// <param name="input">Input ReadOnlySpan of bytes</param>
 	/// <param name="numBytes">Number of bytes to encrypt</param>
 	/// <param name="useSIMD">Use SIMD (true by default)</param>
-	public void DecryptBytes(byte[] output, byte[] input, int numBytes, bool useSIMD = true)
+	public void DecryptBytes(Span<byte> output, ReadOnlySpan<byte> input, int numBytes, bool useSIMD = true)
 	{
-		if (input == null)
-		{
-			throw new ArgumentNullException("input", "Input cannot be null");
-		}
-
-		if (output == null)
-		{
-			throw new ArgumentNullException("output", "Output cannot be null");
-		}
-
 		if (numBytes < 0 || numBytes > input.Length) 
 		{
 			throw new ArgumentOutOfRangeException("numBytes", "The number of bytes to read must be between [0..input.Length]");
@@ -288,19 +278,14 @@ public sealed class AES_CTR : IDisposable
 	/// Decrypt arbitrary-length byte array (input), writing the resulting byte array to preallocated output buffer.
 	/// </summary>
 	/// <remarks>Since this is symmetric operation, it doesn't really matter if you use Encrypt or Decrypt method</remarks>
-	/// <param name="output">Output byte array, must have enough bytes</param>
-	/// <param name="input">Input byte array</param>
+	/// <param name="output">Output span of bytes, must have enough bytes to fit the input</param>
+	/// <param name="input">Input ReadOnlySpan of bytes</param>
 	/// <param name="useSIMD">Use SIMD (true by default)</param>
-	public void DecryptBytes(byte[] output, byte[] input, bool useSIMD = true)
+	public void DecryptBytes(Span<byte> output, ReadOnlySpan<byte> input, bool useSIMD = true)
 	{
-		if (input == null)
+		if (input.Length > output.Length)
 		{
-			throw new ArgumentNullException("input", "Input cannot be null");
-		}
-
-		if (output == null)
-		{
-			throw new ArgumentNullException("output", "Output cannot be null");
+			throw new ArgumentException("output", $"Output buffer must be at least length of input buffer ({output.Length} vs. {input.Length})");
 		}
 
 		this.WorkBytes(output, input, input.Length, useSIMD);

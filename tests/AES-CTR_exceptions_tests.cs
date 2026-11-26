@@ -102,6 +102,7 @@ public class ExceptionTests
 
 		// Assert
 		Assert.Throws<ArgumentException>(() => ctr.EncryptBytes(new byte[lengthOfData-1], new byte[lengthOfData]));
+		Assert.Throws<ArgumentException>(() => ctr.DecryptBytes(new byte[lengthOfData-1], new byte[lengthOfData]));
 	}
 
 	[Test]
