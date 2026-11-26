@@ -123,6 +123,16 @@ public sealed class AES_CTR : IDisposable
 	/// <param name="useSIMD">Use SIMD (true by default)</param>
 	public void EncryptStream(Stream output, Stream input, int howManyBytesToProcessAtTime = 1024, bool useSIMD = true)
 	{
+		if (!output.CanWrite)
+		{
+			throw new ArgumentException("output", "Output stream must be writeable!");
+		}
+
+		if (!input.CanRead)
+		{
+			throw new ArgumentException("input", "Input stream must be readable!");
+		}
+
 		this.WorkStreams(output, input, useSIMD, howManyBytesToProcessAtTime);
 	}
 
@@ -136,6 +146,16 @@ public sealed class AES_CTR : IDisposable
 	/// <returns></returns>
 	public async Task EncryptStreamAsync(Stream output, Stream input, int howManyBytesToProcessAtTime = 1024, bool useSIMD = true)
 	{
+		if (!output.CanWrite)
+		{
+			throw new ArgumentException("output", "Output stream must be writeable!");
+		}
+
+		if (!input.CanRead)
+		{
+			throw new ArgumentException("input", "Input stream must be readable!");
+		}
+
 		await this.WorkStreamsAsync(output, input, useSIMD, howManyBytesToProcessAtTime);
 	}
 
@@ -258,6 +278,16 @@ public sealed class AES_CTR : IDisposable
 	/// <param name="useSIMD">Use SIMD (true by default)</param>
 	public void DecryptStream(Stream output, Stream input, int howManyBytesToProcessAtTime = 1024, bool useSIMD = true)
 	{
+		if (!output.CanWrite)
+		{
+			throw new ArgumentException("output", "Output stream must be writeable!");
+		}
+
+		if (!input.CanRead)
+		{
+			throw new ArgumentException("input", "Input stream must be readable!");
+		}
+
 		this.WorkStreams(output, input, useSIMD, howManyBytesToProcessAtTime);
 	}
 
@@ -271,6 +301,16 @@ public sealed class AES_CTR : IDisposable
 	/// <returns></returns>
 	public async Task DecryptStreamAsync(Stream output, Stream input, int howManyBytesToProcessAtTime = 1024, bool useSIMD = true)
 	{
+		if (!output.CanWrite)
+		{
+			throw new ArgumentException("output", "Output stream must be writeable!");
+		}
+
+		if (!input.CanRead)
+		{
+			throw new ArgumentException("input", "Input stream must be readable!");
+		}
+
 		await this.WorkStreamsAsync(output, input, useSIMD, howManyBytesToProcessAtTime);
 	}
 
