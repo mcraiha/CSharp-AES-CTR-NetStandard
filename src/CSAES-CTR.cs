@@ -75,18 +75,20 @@ public sealed class AES_CTR : IDisposable
 
 		this.isDisposed = false;
 
-		SymmetricAlgorithm aes = Aes.Create();
-		aes.Mode = CipherMode.ECB;
-		aes.Padding = PaddingMode.None;
+		using (SymmetricAlgorithm aes = Aes.Create())
+		{
+			aes.Mode = CipherMode.ECB;
+			aes.Padding = PaddingMode.None;
+
+			// Initialization vector is always full of zero bytes in CTR mode
+			var zeroIv = new byte[ivLength];
+			this.counterEncryptor = aes.CreateEncryptor(key.ToArray(), zeroIv);
+		}
 		
 		// Create copy of initial counter since state is kept during the lifetime of AES_CTR
 		initialCounter.CopyTo(this.counter);
 
 		this.isLittleEndian = littleEndian;
-
-		// Initialization vector is always full of zero bytes in CTR mode
-		var zeroIv = new byte[ivLength];
-		this.counterEncryptor = aes.CreateEncryptor(key.ToArray(), zeroIv);
 	}
 
 	#region Encrypt
