@@ -2,6 +2,7 @@ using NUnit.Framework;
 using System.IO;
 using CS_AES_CTR;
 using System;
+using System.Threading.Tasks;
 
 namespace Tests;
 
@@ -103,6 +104,58 @@ public class ExceptionTests
 		// Assert
 		Assert.Throws<ArgumentException>(() => ctr.EncryptBytes(new byte[lengthOfData-1], new byte[lengthOfData]));
 		Assert.Throws<ArgumentException>(() => ctr.DecryptBytes(new byte[lengthOfData-1], new byte[lengthOfData]));
+	}
+
+	[Test]
+	public void StreamRequirements()
+	{
+		// Arrange
+		byte[] key = new byte[16] { 0x2b, 0x3e, 0x15, 0x16, 0x28, 0xae, 0xd2, 0xa6, 0xab, 0xf7, 0x15, 0x88, 0x09, 0xcf, 0x4f, 0x3c };
+		byte[] initialCounter = new byte[] { 0xf0, 0xf1, 0xf2, 0xf3, 0xf4, 0xf5, 0xf6, 0xf7, 0xf8, 0xf9, 0xfa, 0xfb, 0xfc, 0xfd, 0xfe, 0xff };
+
+		AES_CTR ctr = new AES_CTR(key, initialCounter);
+
+		MemoryStream ms = new MemoryStream();
+		MemoryStream msWriterNonWriteable = new MemoryStream(new byte[] { 0 }, writable: false);
+
+		MemoryStream msNonReadable = new MemoryStream(new byte[] { 0 });
+		// Close MemoryStream since then it should have CanRead as false https://msdn.microsoft.com/en-us/library/system.io.memorystream.canread.aspx
+		ms.Close();
+
+		// Act
+
+		// Assert
+		Assert.Throws<ArgumentException>(() => ctr.EncryptStream(msWriterNonWriteable, ms));
+		Assert.Throws<ArgumentException>(() => ctr.DecryptStream(msWriterNonWriteable, ms));
+
+		Assert.Throws<ArgumentException>(() => ctr.EncryptStream(ms, msNonReadable));
+		Assert.Throws<ArgumentException>(() => ctr.DecryptStream(ms, msNonReadable));
+	}
+
+	[Test]
+	public async Task StreamRequirementsAsync()
+	{
+		// Arrange
+		byte[] key = new byte[16] { 0x2b, 0x3e, 0x15, 0x16, 0x28, 0xae, 0xd2, 0xa6, 0xff, 0xf7, 0x15, 0x88, 0x09, 0xcf, 0x4f, 0x3c };
+		byte[] initialCounter = new byte[] { 0xf0, 0xf1, 0xf2, 0xf3, 0xf4, 0xf5, 0xf6, 0xf7, 0xf8, 0xf9, 0xfa, 0xfb, 0xfc, 0xfd, 0xfe, 0xff };
+
+		AES_CTR ctr = new AES_CTR(key, initialCounter);
+
+		MemoryStream ms = new MemoryStream();
+		MemoryStream msWriterNonWriteable = new MemoryStream(new byte[] { 0 }, writable: false);
+
+		MemoryStream msNonReadable = new MemoryStream(new byte[] { 0 });
+		// Close MemoryStream since then it should have CanRead as false https://msdn.microsoft.com/en-us/library/system.io.memorystream.canread.aspx
+		ms.Close();
+
+		// Act
+
+		// Assert
+		await Assert.ThrowsAsync<ArgumentException>(async () => await ctr.EncryptStreamAsync(msWriterNonWriteable, ms));
+		await Assert.ThrowsAsync<ArgumentException>(async () => await ctr.DecryptStreamAsync(msWriterNonWriteable, ms));
+
+		await Assert.ThrowsAsync<ArgumentException>(async () => await ctr.EncryptStreamAsync(ms, msNonReadable));
+		await Assert.ThrowsAsync<ArgumentException>(async () => await ctr.DecryptStreamAsync(ms, msNonReadable));
 	}
 
 	[Test]
