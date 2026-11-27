@@ -1,3 +1,7 @@
+## Version 1.2.1 (not released yet)
+- Drop `byte[]` based constructor
+- Add some additional safety checks for streams
+
 ## Version 1.2.0 (released 2026-11-11)
 - Support net11.0
 - Drop support for .NET 8 (**BREAKING**)
